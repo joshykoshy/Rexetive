@@ -1,8 +1,8 @@
 # Rexetive v1 → v2: the fix checklist
 
-v1 is the blockathon build (`main` branch: `backend/ai_utils.py` with one gpt-4 prompt per
+v1 is the blockathon build (commit `9480aeb`: `backend/ai_utils.py` with one gpt-4 prompt per
 mode, `user_auth.py` header auth, chain calls inline in `main.py`). Every row below exists in
-code on the `v2` branch and is tested. Run the tests with `cd backend; .venv\Scripts\python -m pytest -q`
+the code now and is tested. Run the tests with `cd backend; .venv\Scripts\python -m pytest -q`
 and the evals with `python -m evals.run_all`.
 
 | # | v1 problem | Why it mattered | v2 fix | File(s) | Test |

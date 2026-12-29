@@ -2,15 +2,16 @@
 
 ![Rexetive: AI review of community theories](docs/cover.png)
 
-> A review platform for community analysis of open cases (investigations, research puzzles).
-> An AI panel evaluates each submission **against the case's evidence**, a deterministic
-> policy decides, a human moderator handles the grey zone, and accepted submissions earn a
-> verifiable credential (Sui NFT) plus reputation.
+People love solving open cases online, but nobody checks whether a theory fits the evidence.
+In Rexetive, a panel of AI judges reviews each theory **against the case's evidence**, fixed rules
+make the decision, and a human moderator handles the unclear ones. Accepted theories earn a
+verifiable credential (a Sui NFT) and reputation.
 
-🏆 v1 was a **finalist at the SuiHub Decentralized Autonomy Blockathon** (Sui Foundation, May 2025).
-v2 keeps the React + FastAPI + Move structure and the four analysis modes (synopsis, logic,
-hypothesis, bias), and rebuilds the review as an evidence-grounded, auditable workflow. The v1
-code is on the `main` branch, and [V1_TO_V2.md](V1_TO_V2.md) lists every fix with its file and test.
+I built v1 with [Mayank Tadepalli](https://github.com/mayankt411) and teammates, and it was a **finalist at the SuiHub
+Decentralized Autonomy Blockathon** (Sui Foundation, May 2025). Mayank wrote the v1 code. For v2 I kept
+the React + FastAPI + Move structure and the four analysis modes (synopsis, logic, hypothesis, bias),
+and rebuilt the review so that every score can be traced to evidence. The v1 code is at commit
+[`9480aeb`](https://github.com/joshykoshy/Rexetive/tree/9480aeb), and [V1_TO_V2.md](V1_TO_V2.md) lists every fix with its file and test.
 
 ## How a submission is reviewed
 
@@ -62,13 +63,13 @@ the deterministic rubric judges and SQL comes from templates. The full report is
 ### Calibration: AI panel + gate vs 30 hand-labelled submissions
 
 The labels (accept / review / reject, plus a human total) are in `backend/evals/labels.jsonl`.
-They were written by the same person who wrote the offline rubric, so treat these numbers as
-optimistic until the labels are reviewed independently.
+I wrote both the labels and the offline rubric, so treat these numbers as optimistic until
+someone else reviews the labels.
 
 | gate version | verdict accuracy | Cohen's κ | sent to moderator | critical errors* | MAE total /40 |
 |---|---|---|---|---|---|
 | v2.0: disagreement checked before low total | 0.533 | 0.387 | 63% | 0 | 8.10 |
-| v2.1: low total rejected first (as specified) | 0.700 | 0.495 | 13% | 0 | 8.10 |
+| v2.1: low total rejected first | 0.700 | 0.495 | 13% | 0 | 8.10 |
 | v2.2: + rubric judge no longer penalises *refuting* a false claim | **0.733** | **0.547** | **10%** | **0** | **8.00** |
 
 \*Critical error = auto-accepting something a human would reject, or auto-rejecting something a human would accept.
@@ -89,10 +90,10 @@ What calibration taught me, including what's still wrong:
 | Agent trajectories | 6/6 pass: clear accept → exactly one credential; clear reject → no side effects; borderline → interrupt; moderator adjust logged with the AI verdict; injection never auto-accepted; resume after restart |
 | Unit + integration tests | `pytest -q`: 41 passed |
 
-**Near-duplicate threshold, a deliberate deviation:** the spec suggested 0.9. Measured on
+**Near-duplicate threshold:** I first planned to use 0.9. Measured on
 the labelled set, distinct analyses of the same case reach a cosine similarity of **0.941** (4 of
 108 distinct pairs exceed 0.9), while real near-copies score ≥ 0.998. 0.9 would flag honest
-contributors, so the threshold is **0.97**.
+contributors, so I set the threshold to **0.97**.
 
 Evidence retrieval, 20 golden questions, filtered to the case:
 
@@ -150,10 +151,10 @@ dependency; see `backend/ragcore/SHARED.md`.
 
 - **No keyed eval run yet.** All numbers above are offline (rubric judges). The LLM judges, LLM SQL and LLM feedback are implemented and fall back automatically, but haven't been measured with a key.
 - **The wallet login is verified in tests, not in a browser wallet.** `tests/test_auth.py` builds signatures exactly as Sui's personal-message scheme specifies (intent `[3,0,0]` + BCS bytes, blake2b-256, Ed25519) and checks valid, tampered, wrong-address and wrong-scheme cases. It hasn't been clicked through with a real Sui wallet extension. Only Ed25519 wallets are supported (secp256k1/r1 get a clear error).
-- **The calibration labels are mine.** Have someone else re-label `evals/labels.jsonl` before trusting kappa.
-- Python 3.11 was requested but not installed on the build machine; everything runs on 3.10.11.
+- **The calibration labels are mine.** Someone else should re-label `evals/labels.jsonl` before kappa can be trusted.
+- I have only tested it on Python 3.10.11.
 - The frontend bundle is 680 kB (Vite warns at 500 kB). Code-splitting the dapp-kit wallet code is the next step.
-- The v1 smart-contract tests (`move/rex/tests`) weren't run (no Sui CLI on the build machine).
+- The v1 smart-contract tests (`move/rex/tests`) weren't run for v2, because I don't have the Sui CLI installed.
 
 ## Licence
 
