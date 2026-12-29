@@ -1,5 +1,7 @@
 ﻿# Rexetive v2: evidence-grounded AI review with human moderation
 
+![Rexetive: AI review of community theories](docs/cover.png)
+
 > A review platform for community analysis of open cases (investigations, research puzzles).
 > An AI panel evaluates each submission **against the case's evidence**, a deterministic
 > policy decides, a human moderator handles the grey zone, and accepted submissions earn a
